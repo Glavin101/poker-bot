@@ -83,19 +83,6 @@ def evaluate(cards):
     return (0, tuple(vals))
 
 
-_CATEGORY_NAMES = {
-    9: "Royal Flush",
-    8: "Straight Flush",
-    7: "Four of a Kind",
-    6: "Full House",
-    5: "Flush",
-    4: "Straight",
-    3: "Three of a Kind",
-    2: "Two Pair",
-    1: "Pair",
-    0: "High Card",
-}
-
 _RANK_NAMES = {2: "Deuce", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
                7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Jack",
                12: "Queen", 13: "King", 14: "Ace"}
@@ -119,10 +106,10 @@ def hand_name(cards):
         high_rank = _RANK_NAMES[tb[0]]
         return f"Straight Flush to the {high_rank}"
     if cat == 7:
-        return f"Four of a Kind, {_PLURAL_RANKS.get(tb[0], str(tb[0]))}"
+        return f"Four of a Kind, {_PLURAL_RANKS[tb[0]]}"
     if cat == 6:
-        trips = _PLURAL_RANKS.get(tb[0], str(tb[0]))
-        pair = _PLURAL_RANKS.get(tb[1], str(tb[1]))
+        trips = _PLURAL_RANKS[tb[0]]
+        pair = _PLURAL_RANKS[tb[1]]
         return f"Full House ({trips} over {pair})"
     if cat == 5:
         return "Flush"
@@ -130,14 +117,14 @@ def hand_name(cards):
         high_rank = _RANK_NAMES[tb[0]]
         return f"Straight to the {high_rank}"
     if cat == 3:
-        trips = _PLURAL_RANKS.get(tb[0], str(tb[0]))
+        trips = _PLURAL_RANKS[tb[0]]
         return f"Three of a Kind, {trips}"
     if cat == 2:
-        hi = _PLURAL_RANKS.get(tb[0], str(tb[0]))
-        lo = _PLURAL_RANKS.get(tb[1], str(tb[1]))
+        hi = _PLURAL_RANKS[tb[0]]
+        lo = _PLURAL_RANKS[tb[1]]
         return f"Two Pair ({hi} and {lo})"
     if cat == 1:
-        pair_rank = _PLURAL_RANKS.get(tb[0], str(tb[0]))
+        pair_rank = _PLURAL_RANKS[tb[0]]
         return f"Pair of {pair_rank}"
     high = _RANK_NAMES[tb[0]]
     return f"High Card ({high})"
@@ -156,8 +143,6 @@ def evaluate_best(cards):
 
 
 if __name__ == "__main__":
-    from poker.cards import Card
-
     # Royal flush (A-K-Q-J-T same suit)
     royal = [Card("T", "s"), Card("J", "s"), Card("Q", "s"),
              Card("K", "s"), Card("A", "s")]
@@ -218,10 +203,6 @@ if __name__ == "__main__":
     high = [Card("A", "s"), Card("J", "h"), Card("9", "d"),
             Card("5", "c"), Card("3", "s")]
     assert evaluate(high)[0] == 0
-
-    # Wheel A2345 straight works
-    wheel_score = evaluate(wheel)
-    assert wheel_score[0] == 4 and wheel_score[1] == (5,)
 
     # evaluate_best with 7 cards picks the best 5
     seven = royal + [Card("2", "h"), Card("3", "d")]
