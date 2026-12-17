@@ -79,7 +79,6 @@ def main():
 
             human_entered = False
             human_raised = False
-            result = None
 
             while True:
                 result = game.play_hand()
@@ -97,21 +96,11 @@ def main():
                     human_entered = True
                 game.act(action, amount)
 
-            hand_result = {
-                "winner": result["winner"],
-                "amount": result["amount"],
-                "board": result["board"],
-                "your_stack": result["your_stack"],
-                "bot_stack": result["bot_stack"],
-                "pot": result["pot"],
-                "your_hand": result.get("your_hand", []),
+            bot.observe({
                 "human_entered": human_entered,
                 "human_aggressive": human_raised,
-                "human_won": result["winner"] == "You",
-                "went_to_showdown": False,
-            }
-            bot.observe(hand_result)
-            format_hand_result(hand_result)
+            })
+            format_hand_result(result)
             print(f"Bot's read: {bot.personality}")
     except (KeyboardInterrupt, EOFError):
         print("\n\nGame over. Thanks for playing!")

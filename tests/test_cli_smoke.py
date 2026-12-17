@@ -30,12 +30,9 @@ for hand_num in range(5):
         else:
             game.act("check", 0)
 
-    hand_result = {
+    bot.observe({
         "human_entered": not game.human.folded,
         "human_aggressive": False,
-        "human_won": result.get("winner") == "You",
-        "went_to_showdown": len([p for p in game.players if not p.folded]) > 1,
-    }
-    bot.observe(hand_result)
+    })
 
 print("\nAll hands completed. Bot style:", bot.style)
