@@ -147,19 +147,39 @@ class HeadsUpGame:
         active = [p for p in self.players if not p.folded]
         if len(active) <= 1:
             return True
-        # Both all-in — no more betting possible regardless of bet mismatch.
-        if self.human.stack == 0 or self.bot_player.stack == 0:
+        # Both all-in, or one all-in with bets already matched.
+        if all(p.stack == 0 for p in active):
             return True
-        if self.human.current_bet != self.bot_player.current_bet:
+        if (self.human.stack == 0 or self.bot_player.stack == 0) and \
+                self.human.current_bet == self.bot_player.current_bet:
+            return True
+        # Every player who still has chips must have acted.
+        if any(p.stack > 0 and not p.acted for p in active):
             return False
-        # If the last action was a raise, the opponent still needs to respond.
+        # If bets differ, the player with chips left must still match or fold.
+        if self.human.current_bet != self.bot_player.current_bet:
+            low = min(active, key=lambda p: p.current_bet)
+            return low.stack == 0
         if self._last_was_raise:
             return False
-        # Round is only over once everyone who can act has acted.
-        return all(p.acted for p in active)
+        return True
+
+    def _return_uncalled(self):
+        """Return the unmatched part of a bet to its owner."""
+        if self.human.current_bet == self.bot_player.current_bet:
+            return
+        if self.human.current_bet > self.bot_player.current_bet:
+            high, low = self.human, self.bot_player
+        else:
+            high, low = self.bot_player, self.human
+        excess = high.current_bet - low.current_bet
+        high.stack += excess
+        high.current_bet = low.current_bet
+        self.pot -= excess
 
     def _advance_phase(self):
         """Move to the next betting phase and deal board cards."""
+        self._return_uncalled()
         if self.phase == "preflop":
             self.board.extend(self.deck.deal(3))
             self.phase = "flop"
@@ -221,6 +241,7 @@ class HeadsUpGame:
 
     def _finish_hand(self) -> dict:
         """Determine winner and award pot."""
+        self._return_uncalled()
         active = [p for p in self.players if not p.folded]
 
         if len(active) == 1:

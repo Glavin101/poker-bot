@@ -184,6 +184,32 @@ def test_all_in():
     result = play_to_end(game)
     total = result["your_stack"] + result["bot_stack"]
     assert total == initial_total, f"Chips leaked: {total} != {initial_total}"
+    assert result["amount"] == 30
+
+
+def test_bot_responds_to_all_in():
+    """Bot gets a turn to call when the human shoves all-in."""
+
+    class CallingBot:
+        def __init__(self):
+            self.name = "CallingBot"
+            self.calls = []
+
+        def decide(self, obs):
+            self.calls.append(obs["to_call"])
+            if obs["to_call"] == 0:
+                return ("check", 0)
+            return ("call", 0)
+
+    bot = CallingBot()
+    game = HeadsUpGame(bot)
+    game.new_hand()
+    result = game.play_hand()
+    assert result["is_yours"]
+    game.act("raise", 1000)
+    result = play_to_end(game)
+    assert bot.calls[0] == 980
+    assert result["your_stack"] + result["bot_stack"] == 2000
 
 
 if __name__ == "__main__":
@@ -209,4 +235,6 @@ if __name__ == "__main__":
     print("PASS: test_fold_ends_hand")
     test_all_in()
     print("PASS: test_all_in")
+    test_bot_responds_to_all_in()
+    print("PASS: test_bot_responds_to_all_in")
     print("\nAll tests passed!")
