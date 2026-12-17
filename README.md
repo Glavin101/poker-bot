@@ -1,61 +1,49 @@
 # Heads-Up Poker Bot
 
-A small terminal poker game where you play heads-up No-Limit Texas Hold'em against a bot that watches how you play and changes its own style to match.
+A terminal heads-up No-Limit Hold'em game. You play against a bot that tracks how often you enter pots and raise, then adjusts its own aggression and raise thresholds.
 
-## What it does
+## Run
 
-You and the bot each get two cards and play a real hand: blinds, the flop, turn, and river, betting on every street, showdown if it goes all the way. The bot doesn't play a fixed strategy. It keeps a running read on your tendencies and adjusts:
-
-- Play loose and passive (call too much, rarely raise) and it gets more aggressive. It'll steal your blinds, raise with weaker hands, and bluff more.
-- Play tight and aggressive (fold a lot, fire raises) and it tightens up, waits for strong hands, and tries to trap you.
-
-No neural net or anything fancy, just a handful of counters (how often you enter pots, how often you bet or raise) feeding a simple set of rules. It's enough to make the bot feel like it's adapting to you.
-
-## Getting started
-
-Requires Python 3.10+. No dependencies.
+Requires Python 3.10 or newer and no third-party packages.
 
 ```bash
 python main.py
 ```
 
-That's it. Type your action at each prompt:
+At each prompt type `fold`, `check`, `call`, `raise <amount>` (or a bare number), `help`, or `quit`. Blinds are 10/20 and both players start with 1000 chips. Hands repeat until you quit or interrupt the program with Ctrl+C; stacks reaching zero do not end the session.
 
-```
-fold            muck your cards
-check           pass when no one has bet
-call            match the current bet
-raise 60        put in a raise of 60
-help            show these hints
-quit            leave the table
-```
+## How the bot adapts
 
-Blinds are 10/20 and you each start with 1000 chips. Play until you or the bot are out of chips, or just leave whenever.
+The bot counts how often you enter a pot and how often you raise. After at least three hands it classifies your play as passive or aggressive, tight or loose, and applies an aggression modifier that changes its raise and fold thresholds. The strategy is a few counters and fixed rules, not machine learning.
 
 ## Project layout
 
 ```
-main.py             the terminal table and game loop
+main.py             terminal table and game loop
 poker/cards.py      Card and Deck
-poker/evaluator.py  hand-ranking logic (with a self-test)
-poker/game.py       the heads-up engine: betting rounds, blinds, showdown
-bot/adaptive.py     the bot, including its read on you
-tests/              plain-python smoke tests (no framework)
+poker/evaluator.py  hand ranking and self-test
+poker/game.py       heads-up engine
+bot/adaptive.py     adaptive bot
+tests/              plain-assert scripts
 ```
 
-The engine and the bot are split apart on purpose, so you could swap in your own strategy without touching the rules, or use the engine headlessly to run bots against each other.
+The engine and bot are separate modules, so you can replace `bot/adaptive.py` without changing the rules.
 
-## Running the tests
+## Tests
+
+Run each check directly with Python from the repo root:
 
 ```bash
-python poker/evaluator.py      # hand-evaluator self-check
-python tests/test_game.py      # engine tests
+python poker/evaluator.py
+python tests/test_game.py
 python tests/test_step_through.py
 python tests/test_cli_smoke.py
 ```
 
-## Notes
+They use plain asserts and no test framework.
 
-- Standard heads-up rule: the button posts the small blind and acts first preflop, then first postflop.
-- A short all-in is handled without losing chips. The pot is always fully accounted for (the tests assert this).
-- This is a learning toy, not a serious poker engine. Bet sizing is simplistic and there's no rake or hand-history file. Contributions welcome.
+## Limits
+
+- Bet sizing is fixed fractions of the pot and capped at the remaining stack.
+- There is no rake, hand history, or split-pot rule: a tied showdown awards the pot to You.
+- Preflop hand strength is not evaluated; the bot treats every two-card hand as weak until the board appears.
