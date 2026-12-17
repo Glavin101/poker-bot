@@ -46,7 +46,7 @@ def prompt_action(state, to_call):
             return ("fold", 0)
         if raw == "call":
             return ("call", to_call)
-        if raw.startswith("raise"):
+        if raw == "raise" or raw.startswith("raise "):
             parts = raw.split()
             try:
                 amount = int(parts[1]) if len(parts) > 1 else state["min_raise"]

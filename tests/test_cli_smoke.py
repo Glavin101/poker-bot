@@ -36,3 +36,38 @@ for hand_num in range(5):
     })
 
 print("\nAll hands completed. Bot style:", bot.style)
+
+
+def test_bad_raise_input():
+    import builtins
+    import contextlib
+    import io
+    import main
+
+    answers = iter(["raise60", "40"])
+
+    def fake_input(_prompt):
+        return next(answers)
+
+    state = {
+        "pot": 30,
+        "your_stack": 990,
+        "bot_stack": 980,
+        "your_hand": ["As", "Kh"],
+        "board": [],
+        "phase": "preflop",
+        "min_raise": 20,
+    }
+    original = builtins.input
+    builtins.input = fake_input
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            action, amount = main.prompt_action(state, 10)
+    finally:
+        builtins.input = original
+    assert action == "raise"
+    assert amount == 40
+
+
+if __name__ == "__main__":
+    test_bad_raise_input()
