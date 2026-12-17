@@ -77,6 +77,7 @@ def main():
             print(f"\n{'─' * 44}")
             print(f"New hand — dealer: {dealer}")
 
+            human_entered = False
             human_raised = False
             result = None
 
@@ -91,9 +92,11 @@ def main():
                     return
                 if action == "raise":
                     human_raised = True
+                    human_entered = True
+                elif action == "call" and amount > 0:
+                    human_entered = True
                 game.act(action, amount)
 
-            human_entered = True  # assume the human played the hand
             hand_result = {
                 "winner": result["winner"],
                 "amount": result["amount"],
