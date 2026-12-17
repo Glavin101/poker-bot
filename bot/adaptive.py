@@ -23,19 +23,13 @@ class AdaptiveBot:
         self.name = name
         self.stack = stack
 
-        # Opponent tracking (updated via observe())
         self._hands_seen = 0
         self._entered_pots = 0
         self._raised_or_bet = 0
-        self._checked_or_called = 0
-        self._showdowns = 0
-        self._wins_at_showdown = 0
 
-        # Derived tendencies (recomputed on observe)
         self.vpip = 0.5           # how often opponent enters pots
         self.aggression = 0.3     # how often they bet/raise vs check/call
         self.passivity = 0.7      # inverse of aggression
-        self.tightness = 0.5      # how selective they are
 
         self.personality = "Unknown — watching..."
         self.style = "neutral"
@@ -46,10 +40,6 @@ class AdaptiveBot:
         self.vpip = self._entered_pots / self._hands_seen
         self.aggression = (self._raised_or_bet / max(1, self._entered_pots))
         self.passivity = 1.0 - self.aggression
-        if self._showdowns > 0:
-            self._wins_at_showdown_rate = self._wins_at_showdown / self._showdowns
-        else:
-            self._wins_at_showdown_rate = 0.5
 
         # Classify style
         if self.passivity > 0.6 and self.vpip < 0.4:
@@ -71,30 +61,20 @@ class AdaptiveBot:
     def observe(self, hand_result):
         """Update opponent model after a completed hand.
 
-        Expects hand_result dict with keys like:
+        Expects hand_result dict with:
           - 'human_entered': bool (did they voluntarily enter the pot)
           - 'human_aggressive': bool (did they raise or bet at some point)
-          - 'human_won': bool
-          - 'went_to_showdown': bool
         Falls back to sensible defaults if keys are missing.
         """
         self._hands_seen += 1
 
         entered = hand_result.get("human_entered", True)
         aggressive = hand_result.get("human_aggressive", False)
-        won = hand_result.get("human_won", False)
-        showdown = hand_result.get("went_to_showdown", False)
 
         if entered:
             self._entered_pots += 1
         if aggressive:
             self._raised_or_bet += 1
-        else:
-            self._checked_or_called += 1
-        if showdown:
-            self._showdowns += 1
-            if won:
-                self._wins_at_showdown += 1
 
         self._update_reads()
 
