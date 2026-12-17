@@ -87,25 +87,17 @@ class AdaptiveBot:
             return 0.5
 
         score = evaluate_best(all_cards)
-        category = score[0] if isinstance(score, tuple) else 0
+        if score is None:
+            return 0.15
+        category = score[0]
 
-        # Map category to 0–1 scale
-        # 0=high card (weak), 1=pair, 2=two pair, 3=trips, 4=straight,
-        # 5=flush, 6=full house, 7=quads, 8=straight flush, 9=royal
         if category <= 0:
             return 0.15
-        elif category == 1:
-            tiebreak = score[1][0] if len(score) > 1 and score[1] else 0
-            # Pair strength depends on rank
-            if isinstance(tiebreak, int):
-                return 0.3 + min(0.2, tiebreak * 0.02)
-            return 0.35
-        elif category == 2:
+        if category == 1:
+            return 0.3 + min(0.2, score[1][0] * 0.02)
+        if category == 2:
             return 0.6
-        elif category >= 3:
-            return 0.75 + (category - 3) * 0.05
-
-        return 0.4
+        return min(1.0, 0.75 + (category - 3) * 0.05)
 
     def decide(self, obs):
         """Decide bot's action given current game state.
