@@ -84,7 +84,7 @@ def play_to_end(game):
         result = game.play_hand()
         steps += 1
         if steps > 40:
-            raise RuntimeError("Too many steps — possible infinite loop")
+            raise RuntimeError("Too many steps, possible infinite loop")
     return result
 
 

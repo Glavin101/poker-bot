@@ -29,7 +29,7 @@ def test_step_through():
         result = game.play_hand()
         steps += 1
         if steps > 20:
-            raise RuntimeError("Too many steps — possible infinite loop")
+            raise RuntimeError("Too many steps, possible infinite loop")
 
     total = result["your_stack"] + result["bot_stack"]
     assert total == 2000, f"Chips leaked: {total}"
