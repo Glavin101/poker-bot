@@ -99,11 +99,11 @@ class HeadsUpGame:
         }
 
     def play_hand(self) -> dict:
-        """Run a full hand through all betting rounds. Returns result dict.
+        """Advance until the human must act or the hand finishes.
 
-        If it is the human's turn, returns an obs dict with 'is_yours'=True
-        instead of a final result. The caller should then invoke act(action, amount)
-        and call play_hand() again.
+        Returns an obs dict with 'is_yours' when it is the human's turn.
+        The caller should then invoke act(action, amount) and call play_hand() again.
+        Otherwise returns the final result dict.
         """
         while True:
             active = [p for p in self.players if not p.folded]
@@ -242,13 +242,9 @@ class HeadsUpGame:
             # Showdown: ensure full board is dealt.
             while self.phase != "river":
                 self._advance_phase()
-            scores = {}
-            for p in active:
-                all_cards = p.hole + self.board
-                scores[p.name] = evaluate_best(all_cards)
-            best = max(scores.values())
-            winner_name = next(n for n, s in scores.items() if s == best)
-            winner = next(p for p in active if p.name == winner_name)
+            scores = [(p, evaluate_best(p.hole + self.board)) for p in active]
+            best = max(score for _, score in scores)
+            winner = next(p for p, score in scores if score == best)
 
         winner.stack += self.pot
 
