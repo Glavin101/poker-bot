@@ -3,12 +3,11 @@
 import sys
 sys.path.insert(0, sys.path[0] + "/..")
 
-from poker.cards import Card, Deck
 from poker.game import Player, HeadsUpGame, ACTIONS
 
 
 class FakeBot:
-    """Simple bot that always checks/calls and folds to raises."""
+    """Checks when possible, otherwise calls."""
 
     def __init__(self):
         self.name = "TestBot"
@@ -16,26 +15,19 @@ class FakeBot:
     def decide(self, obs):
         if obs["to_call"] == 0:
             return ("check", 0)
-        # Call unless pot is huge relative to stack.
-        if obs["to_call"] >= obs["your_stack"]:
-            return ("call", 0)
         return ("call", 0)
 
 
 class AggressiveBot:
-    """Bot that always raises."""
+    """Raises half the pot when checked to, otherwise calls."""
 
     def __init__(self):
         self.name = "AggroBot"
 
     def decide(self, obs):
         if obs["to_call"] == 0:
-            # Bet half the pot.
             bet = max(obs["pot"] // 2, obs["min_raise"])
             return ("raise", bet)
-        # Call or raise.
-        if obs["to_call"] >= obs["bot_stack"]:
-            return ("call", 0)
         return ("call", 0)
 
 
