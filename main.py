@@ -1,4 +1,4 @@
-"""CLI heads-up poker table — play against an adaptive bot."""
+"""CLI heads-up poker table. Play against an adaptive bot."""
 
 from poker.game import HeadsUpGame
 from bot.adaptive import AdaptiveBot
@@ -39,7 +39,7 @@ def prompt_action(state, to_call):
             continue
         if raw == "check":
             if to_call > 0:
-                print(f"Can't check — need to call {to_call}.")
+                print(f"Can't check, need to call {to_call}.")
                 continue
             return ("check", 0)
         if raw == "fold":
@@ -54,7 +54,6 @@ def prompt_action(state, to_call):
                 print(f"Bad raise. Use 'raise <amount>' (min {state['min_raise']}).")
                 continue
             return ("raise", amount)
-        # A bare number means raise.
         try:
             amount = int(raw)
             return ("raise", amount)
@@ -74,20 +73,19 @@ def main():
         while True:
             game.new_hand()
             dealer = "You" if game.dealer_idx == 0 else "Bot"
-            print(f"\n{'─' * 44}")
-            print(f"New hand — dealer: {dealer}")
+            print(f"\n{'-' * 44}")
+            print(f"New hand (dealer: {dealer})")
 
             human_entered = False
             human_raised = False
 
             while True:
                 result = game.play_hand()
-                # If the hand is over, play_hand() returns a final result.
                 if "is_yours" not in result:
                     break
                 action, amount = prompt_action(result, result["to_call"])
                 if action == "quit":
-                    print("\nYou quit. Thanks for playing!")
+                    print("\nYou quit.")
                     return
                 if action == "raise":
                     human_raised = True
@@ -103,7 +101,7 @@ def main():
             format_hand_result(result)
             print(f"Bot's read: {bot.personality}")
     except (KeyboardInterrupt, EOFError):
-        print("\n\nGame over. Thanks for playing!")
+        print("\n\nGame over.")
 
 
 if __name__ == "__main__":
