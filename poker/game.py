@@ -44,7 +44,6 @@ class HeadsUpGame:
         self.phase = "preflop"
         self.to_call = 0
         self.min_raise = self.big_blind
-        self._last_was_raise = False
 
     def new_hand(self):
         """Shuffle, alternate dealer/blind positions, deal two cards each."""
@@ -68,7 +67,6 @@ class HeadsUpGame:
         self.pot = 0
         self.phase = "preflop"
         self.min_raise = self.big_blind
-        self._last_was_raise = False
 
         sb_amt = min(self.blind, sb_player.stack)
         bb_amt = min(self.big_blind, bb_player.stack)
@@ -116,7 +114,6 @@ class HeadsUpGame:
                 player = self.players[self.current_idx]
 
                 if player.folded or player.stack == 0:
-                    self._last_was_raise = False
                     self.current_idx = 1 - self.current_idx
                     continue
 
@@ -160,8 +157,6 @@ class HeadsUpGame:
         if self.human.current_bet != self.bot_player.current_bet:
             low = min(active, key=lambda p: p.current_bet)
             return low.stack == 0
-        if self._last_was_raise:
-            return False
         return True
 
     def _return_uncalled(self):
@@ -197,7 +192,6 @@ class HeadsUpGame:
 
         self.to_call = 0
         self.min_raise = self.big_blind
-        self._last_was_raise = False
 
         # Postflop: button (SB) acts first.
         self.current_idx = self.dealer_idx
@@ -205,7 +199,6 @@ class HeadsUpGame:
     def _do_action(self, player, action, bet_amount):
         """Apply an action and advance the turn."""
         opponent = self.players[1 - self.players.index(player)]
-        self._last_was_raise = False
         player.acted = True
 
         if action == "fold":
@@ -233,7 +226,6 @@ class HeadsUpGame:
             self.pot += actual
             self.to_call = max(raise_to - opponent.current_bet, 0)
             self.min_raise = max(self.big_blind, raise_to - opponent.current_bet)
-            self._last_was_raise = True
             # The opponent now needs to respond to the raise.
             if not opponent.folded:
                 opponent.acted = False
