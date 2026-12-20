@@ -230,7 +230,37 @@ class BestBot(Bot):
         amount = max(lo, min(desired, state.max_raise))
         return Action.raise_to(amount)
 
+    def _fallback(self, state: GameState) -> Action:
+        valid = state.valid_actions or []
+        if "check" in valid:
+            return Action.check()
+        if "fold" in valid:
+            return Action.fold()
+        if "call" in valid:
+            return Action.call()
+        if "raise" in valid:
+            return Action.raise_to(state.max_raise)
+        return Action.fold()
+
+    def _ensure_legal(self, state: GameState, action: Action) -> Action:
+        valid = state.valid_actions or []
+        if action.action not in valid:
+            return self._fallback(state)
+        if action.action == "raise":
+            lo = min(state.min_raise, state.max_raise)
+            if lo <= action.amount <= state.max_raise:
+                return action
+            return Action.raise_to(max(lo, min(action.amount, state.max_raise)))
+        return action
+
     def decide(self, state: GameState) -> Action:
+        try:
+            action = self._decide(state)
+        except Exception:
+            return self._fallback(state)
+        return self._ensure_legal(state, action)
+
+    def _decide(self, state: GameState) -> Action:
         p = PARAMS
         strength = hand_strength(state.hole_cards, state.board, state.phase)
         preflop = state.phase == "preflop"

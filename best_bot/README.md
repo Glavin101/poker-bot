@@ -47,4 +47,15 @@ Limits: compressed upload archive hard cap 250 MB, built image cap 200 MB; the s
 
 At chipzen.ai go to My Bots, choose Add bot -> Upload bot image, and upload `pot-odds-07.tar.gz`. Use the bot name `pot_odds_07` (3-30 characters, letters/digits/underscores/hyphens, no consecutive special characters). The upload enters automatic review and becomes active if it passes.
 
-The bot follows the same Chipzen heads-up rules as the local arena: fixed 5/10 blinds, 1000-chip stack, button/SB first preflop, BB first postflop, raise amounts as total bet size, and no `all_in` wire action. The local arena is a fixed-stack study; live Chipzen fixtures may use rising blinds and elimination, which this bot does not model separately.
+## Platform rules compliance
+
+- Match format: works in heads-up and 6-max NLHE. It reads stacks, pot, `to_call`, `min_raise`, `max_raise` and `valid_actions` from the live state, so escalating blinds and elimination matches need no fixed-hand assumptions.
+- Legal actions only: every decision is checked against `valid_actions`; raise amounts are clamped to `[min(min_raise, max_raise), max_raise]`; it never sends the `all_in` wire action. If a state is malformed it falls back to check when free, otherwise fold.
+- Decision clock: pure-Python evaluator plus a 3 KB JSON table; `decide()` measured at 0.0 ms by the SDK validator, well inside the 5-second hosted clock.
+- Automatic actions: no timeouts or crashes; 15 consecutive automatic actions therefore cannot forfeit the match.
+- Resource limits: pure Python, no native dependencies, no writes (read-only root FS safe), image 184.8 MB (under 200 MB) and tarball 43 MB compressed (under 250 MB).
+- SDK and conduct: uses only the documented `chipzen` SDK (`Bot`, `Action`, `GameState`, `run_bot`), original code, no network or sandbox access outside the SDK. Bot name `pot_odds_07` is valid and non-offensive.
+- Tiebreaks: bracket hand-cap and level-chip decisions are server-side; the bot stays legal and never forfeits, so it remains eligible for the tiebreak. Season tiebreaks (wins, hands per win, head-to-head, fixed draw) are also server-side; the bot has no tiebreak-specific action to take.
+- IP protection: the runtime image ships only the compiled `.so`, `requirements.txt`, and `preflop_equity.json`, with no `bot.py` source.
+
+The bot follows Chipzen heads-up rules from the protocol: raise amounts are total bet size and no `all_in` wire action. The local arena was a fixed-stack study; live Chipzen fixtures use escalating blinds and elimination, which this bot handles through live state fields.

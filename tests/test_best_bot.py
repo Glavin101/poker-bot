@@ -8,7 +8,7 @@ import types
 sys.path.insert(0, sys.path[0] + "/..")
 
 from arena.engine import play_hand
-from arena.protocol import Action
+from arena.protocol import Action, Card, GameState
 from arena.styles import make_bot
 
 
@@ -72,9 +72,66 @@ def test_best_bot_legal_in_local_engine():
     ) > 0.8
 
 
+def _state(hole, board, phase, to_call, min_raise, max_raise, valid, seats=1):
+    return GameState(
+        hand_number=1,
+        phase=phase,
+        hole_cards=hole,
+        board=board,
+        pot=120,
+        your_stack=500,
+        opponent_stacks=[500] * seats,
+        your_seat=0,
+        dealer_seat=0,
+        to_call=to_call,
+        min_raise=min_raise,
+        max_raise=max_raise,
+        valid_actions=valid,
+        action_history=[],
+    )
+
+
+def test_best_bot_returns_legal_actions_in_rule_edge_cases():
+    module = _load_best_bot()
+    bot = module.BestBot()
+    hole = [Card("A", "s"), Card("K", "h")]
+    board = [Card("A", "d"), Card("7", "c"), Card("2", "s")]
+    cases = [
+        # No raise offered facing a bet.
+        _state(hole, [], "preflop", 10, 20, 500, ["fold", "call"]),
+        # Short stack: min_raise exceeds max_raise; the only legal raise is max_raise.
+        _state(hole, [], "preflop", 60, 600, 400, ["fold", "call", "raise"]),
+        # Free check only.
+        _state(hole, board, "flop", 0, 20, 500, ["check"]),
+        # Raise only when checking is not offered.
+        _state([Card("7", "s"), Card("2", "h")], [], "preflop", 0, 20, 500, ["raise"]),
+        # 6-max state with multiple opponents.
+        _state(hole, board, "turn", 20, 40, 500, ["fold", "call", "raise"], seats=5),
+        # Escalating blinds and deep to_call.
+        _state(hole, board, "river", 200, 400, 500, ["fold", "call", "raise"]),
+    ]
+    for state in cases:
+        action = bot.decide(state)
+        assert action.action in state.valid_actions
+        assert action.action != "all_in"
+        if action.action == "raise":
+            lo = min(state.min_raise, state.max_raise)
+            assert lo <= action.amount <= state.max_raise
+
+    # A bad card must not crash decide(); fall back to the rule's automatic action.
+    class BadCard:
+        rank = "X"
+        suit = "s"
+
+    bad_state = _state([BadCard(), BadCard()], [], "preflop", 10, 20, 500, ["fold", "call"])
+    assert bot.decide(bad_state).action == "fold"
+
+
 def main():
     test_best_bot_legal_in_local_engine()
     print("PASS: test_best_bot_legal_in_local_engine")
+    test_best_bot_returns_legal_actions_in_rule_edge_cases()
+    print("PASS: test_best_bot_returns_legal_actions_in_rule_edge_cases")
     print("All best_bot tests passed!")
 
 
