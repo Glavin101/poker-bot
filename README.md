@@ -59,7 +59,7 @@ Latest result, ranked by mean chips per hand (zero-sum):
 
 The best archetype is `pot_odds`; the best individual bot is `pot_odds_07` at +20.14 chips per hand. Hand win rate counts hands with positive net chips, so aggressive styles can win more hands while losing more chips overall.
 
-The winning bot is also packaged standalone in `best_bot/` as a Chipzen-ready folder with `bot.py`, its preflop table and upload Docker files. To wrap any arena bot for the real Chipzen SDK directly:
+The winning bot is also packaged standalone in `best_bot/` as a Chipzen SDK upload folder: `bot.py`, its preflop table, the IP-protected starter `Dockerfile`, and `package.sh` to build the image and export the upload tarball. To wrap any arena bot for the real Chipzen SDK directly:
 
 ```python
 from arena.chipzen_adapter import make_chipzen_bot

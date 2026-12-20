@@ -3,6 +3,7 @@ __pycache__/
 *.pyo
 *.so
 .env
+# Never commit your external-API token.
 chipzen.toml
 .venv/
 venv/
@@ -10,4 +11,5 @@ venv/
 dist/
 build/
 .pytest_cache/
+# The upload tarball (docker save | gzip).
 *.tar.gz
